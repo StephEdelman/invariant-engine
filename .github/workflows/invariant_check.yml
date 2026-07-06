@@ -1,0 +1,31 @@
+name: Invariant Check
+
+on:
+  pull_request:
+    branches: [main, master]
+  push:
+    branches: [main, master]
+
+jobs:
+  invariant-enforcement:
+    name: Invariant Enforcement
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Check registry provenance
+        id: registry
+        run: python3 scripts/check_registry_provenance.py
+        continue-on-error: true
+
+      - name: Post registry violation to enforcement surface
+        if: steps.registry.outcome == 'failure'
+        env:
+          ENFORCEMENT_ENGINE_URL: ${{ secrets.ENFORCEMENT_ENGINE_URL }}
+        run: python3 scripts/post_to_engine.py "no-hidden-dependency-authority" "package-lock.json" "Disallowed registry host detected."
+
+      - name: Enforce — fail if any invariant was violated
+        if: steps.registry.outcome == 'failure'
+        run: exit 1
