@@ -1,0 +1,76 @@
+# Invariant Definitions
+# Machine-readable rules enforced against policy artifacts.
+# Each invariant has: id, description, check logic, severity, remediation.
+
+schema_version: "1.0"
+
+invariants:
+  - id: no-hidden-dependency-authority
+    description: >
+      No artifact may introduce dependency on an authority source that is not
+      visible in the canonical governance DAG. Hidden registries, undisclosed
+      supply chain nodes, or unlisted delegation paths violate this invariant.
+    severity: CRITICAL
+    layer_scope: [3, 4, 5]
+    check: "All dependency hosts/sources must appear in ALLOWED_REGISTRIES or authority_dag.yaml"
+    remediation:
+      - "Disclose all dependency sources"
+      - "Add legitimate sources to allowlist with justification"
+      - "Remove undisclosed dependencies"
+
+  - id: no-upstream-impersonation
+    description: >
+      A downstream node in the authority DAG cannot redefine terms, scope, or
+      constraints set by an upstream node. A steward (layer 3+) cannot act as
+      if it holds sovereign authority (layer 0-1). Partners cannot set US policy.
+    severity: CRITICAL
+    layer_scope: [3, 4, 5]
+    check: "No delegation edge may grant powers exceeding the delegator's own scope"
+    remediation:
+      - "Identify which upstream authority is being impersonated"
+      - "Restore proper delegation chain"
+      - "Require explicit upstream consent for expanded scope"
+
+  - id: no-irreversible-binding
+    description: >
+      Every integration step, agreement, or structural dependency must have a
+      defined exit ramp: sunset clause, termination authority, funding
+      contingency, or congressional review trigger. Irreversible binding without
+      upstream consent violates popular sovereignty.
+    severity: CRITICAL
+    layer_scope: [2, 3, 4, 5]
+    check: "Policy artifact must define at least one exit_ramp with binding legal mechanism"
+    exit_ramp_types:
+      - sunset_clause: "Automatic expiration date requiring affirmative renewal"
+      - termination_authority: "Named authority with power to unilaterally end the arrangement"
+      - funding_contingency: "Arrangement dies if appropriations are not renewed"
+      - congressional_review_trigger: "Mandatory review with power to cancel/modify"
+      - withdrawal_clause: "Explicit mechanism for either party to exit"
+    remediation:
+      - "Add sunset clause with specific expiration date"
+      - "Define termination authority and process"
+      - "Tie arrangement to annual appropriations"
+      - "Add mandatory congressional review with cancel authority"
+
+  - id: cognitive-altitude-mismatch
+    description: >
+      Surface-level narrative framing must not contradict the substrate authority
+      flow. If a policy is described as 'partnership' but creates asymmetric
+      binding, or as 'mutual' but oversight is unilateral, the mismatch must
+      be flagged.
+    severity: HIGH
+    layer_scope: [2, 3, 4, 5]
+    check: "Declared framing terms must match structural reality in authority flow"
+    mismatch_patterns:
+      - surface: "partnership"
+        substrate_contradiction: "asymmetric_binding"
+      - surface: "mutual"
+        substrate_contradiction: "unilateral_oversight"
+      - surface: "integration"
+        substrate_contradiction: "no_exit_ramp"
+      - surface: "cooperation"
+        substrate_contradiction: "dependency_creation"
+    remediation:
+      - "Align narrative with structural reality"
+      - "Disclose asymmetries explicitly"
+      - "Use precise terminology from lexicon registry"

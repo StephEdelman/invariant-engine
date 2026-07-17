@@ -1,0 +1,149 @@
+# Authority DAG: Canonical governance delegation chain
+# Each node delegates authority downstream with conditions.
+# Invariant: no downstream node may bind an upstream node without explicit upstream consent.
+
+schema_version: "1.0"
+
+nodes:
+  people:
+    label: "We the People"
+    layer: 0
+    description: "Source of all legitimate authority (popular sovereignty)"
+    type: sovereign_root
+
+  constitution:
+    label: "US Constitution"
+    layer: 1
+    description: "Binding framework that constrains all delegated authority"
+    type: binding_framework
+    delegated_by: people
+    conditions:
+      - "Amendment process (Article V) is the only mechanism to alter upstream authority"
+      - "Separation of powers preserved"
+
+  congress:
+    label: "US Congress"
+    layer: 2
+    description: "Legislative branch — controls purse, declares war, ratifies treaties"
+    type: legislative_authority
+    delegated_by: constitution
+    conditions:
+      - "Enumerated powers only (Article I, Section 8)"
+      - "Subject to judicial review"
+      - "Accountable to people via elections"
+    powers:
+      - "Appropriate funds"
+      - "Authorize military action"
+      - "Regulate commerce"
+      - "Oversight of executive agencies"
+      - "Treaty ratification (Senate)"
+
+  executive:
+    label: "Executive Branch / President"
+    layer: 3
+    description: "Commander-in-chief, executes laws, conducts foreign policy"
+    type: executive_authority
+    delegated_by: congress
+    conditions:
+      - "Must faithfully execute laws passed by Congress"
+      - "Subject to congressional oversight"
+      - "Treaty power requires Senate advice and consent"
+      - "Executive agreements lack treaty-level binding force"
+    powers:
+      - "Conduct foreign relations"
+      - "Command armed forces"
+      - "Negotiate agreements"
+      - "Appoint officials (with Senate confirmation)"
+
+  dod:
+    label: "Department of Defense"
+    layer: 4
+    description: "Executive agent for defense policy execution"
+    type: agency_steward
+    delegated_by: executive
+    conditions:
+      - "Operates within statutory authority"
+      - "Subject to congressional appropriations"
+      - "Reports to civilian leadership"
+      - "Inspector General oversight"
+    powers:
+      - "Manage defense programs"
+      - "Execute procurement"
+      - "Conduct joint operations"
+      - "Establish cooperation frameworks"
+
+  contractors:
+    label: "Defense Contractors / Industry"
+    layer: 5
+    description: "Private entities executing defense programs under contract"
+    type: delegated_agent
+    delegated_by: dod
+    conditions:
+      - "Bound by contract terms"
+      - "Subject to ITAR/EAR export controls"
+      - "No independent authority to set policy"
+      - "Audit rights retained by government"
+    powers:
+      - "Produce defense materiel"
+      - "Provide technical services"
+      - "Manage subcontractor relationships"
+
+  partners:
+    label: "Foreign Partner Nations"
+    layer: 5
+    description: "Allied nations in cooperative defense arrangements"
+    type: external_partner
+    delegated_by: executive
+    conditions:
+      - "Authority limited to specific agreement scope"
+      - "US retains sovereign decision authority"
+      - "Subject to US export control laws"
+      - "Congressional notification/approval for major agreements"
+    powers:
+      - "Co-develop within agreed scope"
+      - "Share intelligence per agreements"
+      - "Participate in joint exercises"
+
+# Edges define delegation relationships and their constraints
+edges:
+  - from: people
+    to: constitution
+    type: ratification
+    reversible: true
+    reversal_mechanism: "Constitutional convention or amendment (Article V)"
+
+  - from: constitution
+    to: congress
+    type: enumerated_delegation
+    reversible: true
+    reversal_mechanism: "Amendment or judicial interpretation"
+
+  - from: congress
+    to: executive
+    type: statutory_authorization
+    reversible: true
+    reversal_mechanism: "Repeal statute, sunset clause, appropriations cutoff"
+
+  - from: executive
+    to: dod
+    type: executive_direction
+    reversible: true
+    reversal_mechanism: "Executive order, reorganization, firing"
+
+  - from: dod
+    to: contractors
+    type: contract
+    reversible: true
+    reversal_mechanism: "Contract termination, non-renewal, debarment"
+
+  - from: executive
+    to: partners
+    type: agreement
+    reversible: true
+    reversal_mechanism: "Agreement withdrawal, renegotiation, congressional override"
+
+  - from: congress
+    to: partners
+    type: treaty
+    reversible: true
+    reversal_mechanism: "Senate vote to withdraw, statutory override"
